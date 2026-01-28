@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk to Brand Note | 創業と経営の相談所</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        maru: ['"Zen Maru Gothic"', 'sans-serif'], // 親しみやすさのための丸ゴシック
+                    },
+                    colors: {
+                        talk: {
+                            orange: '#E77B25', // Main Brand
+                            purple: '#DBB3E7', // Secondary
+                            blue: '#42B4FF',   // Accent
+                            50: '#fff8f3',
+                            100: '#ffead6',
+                            600: '#d1620e',
+                            900: '#7c2d12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #fdfaf8; /* Warm off-white */
+            color: #4a4a4a;
+        }
+        
+        h1, h2, h3, .brand-font {
+            font-family: 'Zen Maru Gothic', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #cbd5e1;
+        }
+
+        /* Card Interactions */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(231, 123, 37, 0.15), 0 8px 10px -6px rgba(231, 123, 37, 0.1);
+        }
+
+        /* Tab Styles */
+        .tab-active {
+            background-color: #E77B25;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(231, 123, 37, 0.3);
+        }
+        .tab-inactive {
+            color: #64748b;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+        }
+        .tab-inactive:hover {
+            background-color: #fff8f3;
+            color: #E77B25;
+            border-color: #DBB3E7;
+        }
+
+        /* Form Elements */
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: #E77B25;
+            box-shadow: 0 0 0 3px rgba(231, 123, 37, 0.2);
+        }
+        
+        .guide-text {
+            position: relative;
+            padding-left: 1rem;
+            border-left: 3px solid #DBB3E7;
+        }
+
+        /* Toast */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            margin-left: -125px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 12px 24px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 30px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-talk-orange/20 h-16 flex-none shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-talk-orange to-talk-purple rounded-xl flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="message-circle-heart" class="h-6 w-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800 tracking-tight">Talk to Brand Note</h1>
+                    <p class="text-[10px] text-slate-500 font-medium">創業と経営の相談所 Talk to</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openHelp()" class="hidden md:flex items-center gap-1.5 px-4 py-2 bg-talk-100 text-talk-orange rounded-full text-xs font-bold hover:bg-talk-orange hover:text-white transition-colors">
+                    <i data-lucide="sparkles" class="h-4 w-4"></i> このアプリについて
+                </button>
+                <button onclick="openSettings()" class="p-2 text-slate-400 hover:text-talk-orange transition-colors" title="基本情報設定">
+                    <i data-lucide="settings" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-[1600px] w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-4rem)] overflow-hidden">
+        
+        <!-- Left Column: Talk Inputs -->
+        <section class="lg:col-span-5 flex flex-col h-full bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-4 border-b border-slate-100 bg-talk-50/50 flex justify-between items-center flex-shrink-0">
+                <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2 brand-font">
+                    <i data-lucide="coffee" class="h-5 w-5 text-talk-orange"></i> 対話・思考の整理
+                </h2>
+                <div id="saveStatus" class="text-xs text-talk-orange font-medium flex items-center gap-1 opacity-0 transition-opacity">
+                    <i data-lucide="save" class="h-3 w-3"></i> 保存しました
+                </div>
+            </div>
+
+            <div class="flex-grow overflow-y-auto custom-scrollbar p-5 space-y-6 pb-24">
+                
+                <!-- Introduction Card -->
+                <div class="bg-gradient-to-br from-talk-100 to-white p-5 rounded-xl border border-talk-orange/10 mb-6 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="font-bold text-talk-orange text-sm mb-1.5 flex items-center gap-2">
+                            <i data-lucide="flag" class="h-4 w-4"></i> このノートの目的
+                        </h3>
+                        <p class="text-sm text-slate-700 font-bold leading-relaxed">
+                            経営者の想いを整理し、営業・発信で使える言葉に変えるためのノートです。
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-slate-600 text-xs mb-2.5 flex items-center gap-2 uppercase tracking-wider">
+                            <i data-lucide="list-start" class="h-3 w-3"></i> 使い方
+                        </h3>
+                        <ol class="space-y-3 text-sm text-slate-600 mb-4">
+                            <li class="flex items-start gap-2.5">
+                                <span class="bg-white text-talk-orange font-bold rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow-sm flex-shrink-0 border border-talk-orange/20 mt-0.5">1</span>
+                                <span class="leading-snug">左の質問に答える<span class="text-xs text-slate-400 ml-1">（箇条書きOK）</span></span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="bg-white text-talk-orange font-bold rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow-sm flex-shrink-0 border border-talk-orange/20 mt-0.5">2</span>
+                                <span class="leading-snug">「思考を整理して、言葉にする」を押す</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="bg-white text-talk-orange font-bold rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow-sm flex-shrink-0 border border-talk-orange/20 mt-0.5">3</span>
+                                <span class="leading-snug">右に出た文章をコピーして、SNSやLPに貼る</span>
+                            </li>
+                        </ol>
+                    </div>
+                    
+                    <div class="border-t border-talk-orange/10 pt-3">
+                        <p class="text-xs text-slate-500 leading-relaxed flex items-center gap-2">
+                            <i data-lucide="smile" class="h-3 w-3 text-talk-orange"></i>
+                            上手く書こうとしなくて大丈夫。リラックスして、あなたの本音を聞かせてください。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Section 1: Past -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-6 h-6 rounded-full bg-talk-orange text-white text-xs font-bold flex items-center justify-center">1</span>
+                        <h3 class="font-bold text-slate-700">創業の原点（過去）</h3>
+                    </div>
+                    
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 card-hover group focus-within:ring-2 focus-within:ring-talk-orange/20 transition-all">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Q. 「もう、やるしかない」と心が決まった瞬間は、どんな時でしたか？</label>
+                        <p class="text-xs text-slate-500 mb-3 guide-text">
+                            社会への違和感、誰かの悔しそうな顔、あるいは強烈な憧れ。「きれいごと」ではない、あなたの衝動の源泉を教えてください。
+                        </p>
+                        <div class="relative">
+                            <select onchange="insertPreset('input_origin', this.value)" class="w-full mb-2 text-xs bg-white border border-slate-200 rounded-lg p-2 text-slate-600 cursor-pointer hover:border-talk-orange/50 transition-colors">
+                                <option value="">💡 ヒント（クリックで例文反映）</option>
+                                <option value="長年勤めた業界で、「もっとこうすればお客様が喜ぶのに」というアイデアが無視され続け、自分でやるしかないと思った。">例：業界への違和感</option>
+                                <option value="困っている友人を助けた時、「ありがとう」と言われて涙が出るほど嬉しかった。これを仕事にしたいと強く感じた。">例：感謝の原体験</option>
+                            </select>
+                            <textarea id="input_origin" rows="3" class="w-full p-3 rounded-lg border border-slate-200 text-sm leading-relaxed auto-resize" placeholder="例：ある日、お客様から言われた一言が忘れられなくて..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Present -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-6 h-6 rounded-full bg-talk-purple text-white text-xs font-bold flex items-center justify-center">2</span>
+                        <h3 class="font-bold text-slate-700">現在のスタンス（現在）</h3>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 card-hover group focus-within:ring-2 focus-within:ring-talk-purple/20 transition-all">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Q. お客様と接する時、「これだけは譲れない」という約束ごとはありますか？</label>
+                        <p class="text-xs text-slate-500 mb-3 guide-text">
+                            効率よりも優先していること、他社はやっていないけれど続けていること。「こだわり」や「愛」と言い換えてもいいかもしれません。
+                        </p>
+                        <textarea id="input_stance" rows="3" class="w-full p-3 rounded-lg border border-slate-200 text-sm leading-relaxed auto-resize" placeholder="例：どれだけ時間がかかっても、専門用語を使わずに説明すること。"></textarea>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 card-hover group focus-within:ring-2 focus-within:ring-talk-purple/20 transition-all">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Q. あなたのサービスは、誰のどんな「痛み」を取り除いていますか？</label>
+                        <p class="text-xs text-slate-500 mb-3 guide-text">
+                            ターゲット層という広い言葉ではなく、「あの時の〇〇さん」のような特定のひとりを思い浮かべてみてください。
+                        </p>
+                        <textarea id="input_target_pain" rows="3" class="w-full p-3 rounded-lg border border-slate-200 text-sm leading-relaxed auto-resize" placeholder="例：経営判断に迷っているけれど、弱音を吐ける相手がいなくて孤独な社長。"></textarea>
+                    </div>
+                </div>
+
+                <!-- Section 3: Future -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-6 h-6 rounded-full bg-talk-blue text-white text-xs font-bold flex items-center justify-center">3</span>
+                        <h3 class="font-bold text-slate-700">描きたい未来（未来）</h3>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 card-hover group focus-within:ring-2 focus-within:ring-talk-blue/20 transition-all">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Q. 事業が成功した先で、どんな景色を見たいですか？</label>
+                        <p class="text-xs text-slate-500 mb-3 guide-text">
+                            売上などの数字ではなく、「街の風景」や「人々の表情」の変化について教えてください。
+                        </p>
+                        <textarea id="input_vision" rows="3" class="w-full p-3 rounded-lg border border-slate-200 text-sm leading-relaxed auto-resize" placeholder="例：子どもたちが「早く大人になって働きたい」と思えるような、活気ある商店街を取り戻したい。"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-4 pb-8">
+                     <button onclick="generateAll()" class="w-full bg-gradient-to-r from-talk-orange to-[#f59e0b] text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-talk-orange/30 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <i data-lucide="wand-2" class="h-5 w-5"></i> 思考を整理して、言葉にする
+                    </button>
+                    <p class="text-center text-[10px] text-slate-400 mt-2">※ 入力内容はブラウザに自動保存されます</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Outputs -->
+        <section class="lg:col-span-7 flex flex-col h-full overflow-hidden">
+            <div class="mb-4 flex-shrink-0 flex justify-between items-end">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 brand-font flex items-center gap-2">
+                        <i data-lucide="book-open-check" class="h-6 w-6 text-talk-blue"></i> ブランド資産ノート
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">あなたの想いが、繰り返し使える「言葉の武器」になりました。</p>
+                </div>
+                <!-- Tone Selector -->
+                <div class="bg-white rounded-lg p-1 border border-slate-200 flex text-xs font-medium">
+                    <button class="tone-btn px-3 py-1.5 rounded bg-talk-orange text-white" onclick="setTone('gentle', this)">やさしく</button>
+                    <button class="tone-btn px-3 py-1.5 rounded text-slate-500 hover:bg-slate-100" onclick="setTone('professional', this)">誠実に</button>
+                    <button class="tone-btn px-3 py-1.5 rounded text-slate-500 hover:bg-slate-100" onclick="setTone('passion', this)">熱く</button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex overflow-x-auto gap-2 mb-4 pb-2 custom-scrollbar flex-shrink-0">
+                <button onclick="switchTab('concept')" data-tab="concept" class="tab-active px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all">コンセプト・自己紹介</button>
+                <button onclick="switchTab('story')" data-tab="story" class="tab-inactive px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all">創業ストーリー</button>
+                <button onclick="switchTab('proposal')" data-tab="proposal" class="tab-inactive px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all">提案・約束</button>
+                <button onclick="switchTab('sns')" data-tab="sns" class="tab-inactive px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all">SNS・発信</button>
+                <button onclick="switchTab('meta')" data-tab="meta" class="bg-talk-blue/10 text-talk-blue border border-talk-blue/20 hover:bg-talk-blue/20 px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all font-bold">Talk to の価値</button>
+            </div>
+
+            <!-- Output Area -->
+            <div id="outputContainer" class="flex-grow overflow-y-auto custom-scrollbar pr-2 space-y-6 pb-24">
+                <!-- Content injected via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform transition-all scale-100 h-[85vh] flex flex-col">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center flex-shrink-0">
+                <h3 class="font-bold text-slate-700">基本情報の設定</h3>
+                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="h-5 w-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-grow">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">会社名・屋号</label>
+                    <input type="text" id="conf_company" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:bg-white transition-colors" placeholder="例：Talk to">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">代表者名</label>
+                    <input type="text" id="conf_name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:bg-white transition-colors" placeholder="例：山田 太郎">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">事業内容（一言で）</label>
+                    <input type="text" id="conf_biz" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:bg-white transition-colors" placeholder="例：創業支援・経営相談">
+                </div>
+                
+                <!-- UPDATED: Added URL and Phone fields -->
+                <div class="grid grid-cols-1 gap-4 pt-2 border-t border-slate-100">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">WebサイトURL</label>
+                        <input type="text" id="conf_url" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:bg-white transition-colors" placeholder="例：https://talk-to.jp">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">電話番号</label>
+                        <input type="text" id="conf_phone" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:bg-white transition-colors" placeholder="例：03-1234-5678">
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-white flex-shrink-0">
+                <button onclick="saveAndCloseSettings()" class="w-full bg-talk-orange text-white font-bold py-3 rounded-xl hover:bg-orange-600 transition-colors shadow-md">設定を保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="fixed inset-0 bg-slate-900/50 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden h-[80vh] flex flex-col">
+            <div class="bg-gradient-to-r from-talk-orange to-[#f59e0b] px-6 py-6 text-white flex-shrink-0">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-xl font-bold mb-2 font-maru">Talk to ブランドノートへようこそ</h3>
+                        <p class="text-white/90 text-sm">なぜ、このアプリが必要なのか？</p>
+                    </div>
+                    <button onclick="closeModal('helpModal')" class="bg-white/20 hover:bg-white/30 p-1 rounded-full transition"><i data-lucide="x" class="h-6 w-6"></i></button>
+                </div>
+            </div>
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-grow space-y-8 text-slate-700">
+                
+                <section class="bg-talk-50 p-6 rounded-xl border border-talk-orange/10 mb-2">
+                    <h4 class="flex items-center gap-2 font-bold text-lg text-slate-700 mb-2">
+                        <i data-lucide="flag" class="h-5 w-5 text-talk-orange"></i>
+                        このノートの目的
+                    </h4>
+                    <p class="text-sm text-slate-700 font-bold mb-6 leading-relaxed">
+                        経営者の想いを整理し、営業・発信で使える言葉に変えるためのノートです。
+                    </p>
+                    
+                    <h4 class="font-bold text-slate-600 text-sm mb-3 flex items-center gap-2">
+                        <i data-lucide="list-start" class="h-4 w-4"></i>
+                        使い方 3ステップ
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                            <span class="bg-talk-orange text-white font-bold rounded-full w-6 h-6 flex items-center justify-center text-xs flex-shrink-0 shadow-sm">1</span>
+                            <span class="text-sm text-slate-600 font-medium">左の質問に答える（箇条書きOK）</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                            <span class="bg-talk-orange text-white font-bold rounded-full w-6 h-6 flex items-center justify-center text-xs flex-shrink-0 shadow-sm">2</span>
+                            <span class="text-sm text-slate-600 font-medium">「思考を整理して、言葉にする」を押す</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                            <span class="bg-talk-orange text-white font-bold rounded-full w-6 h-6 flex items-center justify-center text-xs flex-shrink-0 shadow-sm">3</span>
+                            <span class="text-sm text-slate-600 font-medium">右に出た文章をコピーして、SNSやLPに貼る</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h4 class="flex items-center gap-2 font-bold text-lg text-talk-orange mb-3">
+                        <i data-lucide="message-square" class="h-5 w-5"></i>
+                        対話しながら、言葉にする価値
+                    </h4>
+                    <p class="text-sm leading-relaxed mb-4">
+                        一人で考えていると、どうしても思考は堂々巡りしてしまいます。<br>
+                        このアプリは、ヒアリングシートのような「尋問」ではなく、カフェで話しているような「対話」を設計しました。<br>
+                        問いかけに答える過程そのものが、経営者の頭の中を整理するヒーリングの時間になります。
+                    </p>
+                </section>
+
+                <section>
+                    <h4 class="flex items-center gap-2 font-bold text-lg text-talk-purple mb-3">
+                        <i data-lucide="layers" class="h-5 w-5"></i>
+                        PDFではなく、アプリである理由
+                    </h4>
+                    <p class="text-sm leading-relaxed mb-4">
+                        紙やPDFに書いた理念は、引き出しの奥にしまわれがちです。<br>
+                        しかし、経営者の想いは日々進化します。<br>
+                        「ブランドノート」は、いつでも書き直せて、その瞬間に最適な「営業トーク」「Web用文章」「SNS投稿」へと変換してくれる、<br>
+                        <strong>“生きた資産”</strong>としてあなたの傍にあり続けます。
+                    </p>
+                </section>
+
+                <section>
+                    <h4 class="flex items-center gap-2 font-bold text-lg text-talk-blue mb-3">
+                        <i data-lucide="repeat" class="h-5 w-5"></i>
+                        繰り返し使える資産になる
+                    </h4>
+                    <p class="text-sm leading-relaxed">
+                        ここで整理した言葉は、すべての事業活動の「背骨」になります。<br>
+                        迷ったときはここに戻ってきてください。<br>
+                        Talk to は、あなたの想いがブレないように、ずっとここで待っています。
+                    </p>
+                </section>
+
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-center">
+                    <p class="font-bold text-slate-600 mb-4">さあ、あなたの想いを言葉にしましょう。</p>
+                    <button onclick="closeModal('helpModal')" class="bg-talk-orange text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">はじめる</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast flex items-center justify-center gap-2 font-bold">
+        <i data-lucide="check" class="h-5 w-5"></i>
+        <span>コピーしました！</span>
+    </div>
+
+    <script>
+        // --- Setup Icons ---
+        lucide.createIcons();
+
+        // --- State ---
+        const state = {
+            tone: 'gentle', // gentle, professional, passion
+            tab: 'concept'
+        };
+        
+        // Use a new storage key to force refresh default data
+        const STORAGE_KEY = 'talkto_brandnote_v2';
+
+        const defaultData = {
+            company: 'Talk to',
+            name: '（あなたのお名前）',
+            biz: '創業・経営相談',
+            url: '',
+            phone: '',
+            origin: '素晴らしい技術や想いがあるのに、言葉にできないだけで機会を逃している経営者を見た。悔しかった。「対話」を通じて、その想いを社会に届ける手助けがしたいと思った。',
+            stance: '正解を教えるのではなく、隣で一緒に考えること。専門用語を使わず、心躍る未来を「対話」の中から紡ぎ出すことを大切にしています。',
+            target_pain: '「やりたいことはあるが、何から手をつければいいかわからない」と悩み、一人で抱え込んでしまっている創業期の経営者。',
+            vision: 'すべての挑戦者が、自分の想いに誇りを持ち、迷いなく事業に邁進できる社会。'
+        };
+
+        // --- Core Logic ---
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('conf_company').value = data.company || '';
+                document.getElementById('conf_name').value = data.name || '';
+                document.getElementById('conf_biz').value = data.biz || '';
+                document.getElementById('conf_url').value = data.url || '';
+                document.getElementById('conf_phone').value = data.phone || '';
+                
+                document.getElementById('input_origin').value = data.origin || '';
+                document.getElementById('input_stance').value = data.stance || '';
+                document.getElementById('input_target_pain').value = data.target_pain || '';
+                document.getElementById('input_vision').value = data.vision || '';
+            } else {
+                // Pre-fill defaults for demo if empty
+                document.getElementById('conf_company').value = defaultData.company;
+                document.getElementById('conf_name').value = defaultData.name;
+                document.getElementById('conf_biz').value = defaultData.biz;
+                document.getElementById('conf_url').value = defaultData.url;
+                document.getElementById('conf_phone').value = defaultData.phone;
+                // Leave textareas empty to encourage writing, or placeholder logic
+            }
+            generateAll();
+            adjustAllTextareas();
+        }
+
+        function saveData() {
+            const data = {
+                company: document.getElementById('conf_company').value,
+                name: document.getElementById('conf_name').value,
+                biz: document.getElementById('conf_biz').value,
+                url: document.getElementById('conf_url').value,
+                phone: document.getElementById('conf_phone').value,
+                
+                origin: document.getElementById('input_origin').value,
+                stance: document.getElementById('input_stance').value,
+                target_pain: document.getElementById('input_target_pain').value,
+                vision: document.getElementById('input_vision').value
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            
+            const status = document.getElementById('saveStatus');
+            status.style.opacity = '1';
+            setTimeout(() => status.style.opacity = '0', 2000);
+        }
+
+        function getInputs() {
+            return {
+                company: document.getElementById('conf_company').value || '当社',
+                name: document.getElementById('conf_name').value || '私',
+                biz: document.getElementById('conf_biz').value || '事業',
+                url: document.getElementById('conf_url').value || '',
+                phone: document.getElementById('conf_phone').value || '',
+                
+                origin: document.getElementById('input_origin').value || '（創業の原点を入力してください）',
+                stance: document.getElementById('input_stance').value || '（大切にしているスタンスを入力してください）',
+                target_pain: document.getElementById('input_target_pain').value || '（ターゲットの悩みを入力してください）',
+                vision: document.getElementById('input_vision').value || '（描きたい未来を入力してください）'
+            };
+        }
+
+        // --- Text Generators ---
+
+        function createContent(inputs) {
+            const { company, name, biz, url, phone, origin, stance, target_pain, vision } = inputs;
+            const tone = state.tone;
+
+            // Tone Helpers
+            const ending = tone === 'gentle' ? 'です。' : (tone === 'passion' ? 'だ！' : 'ございます。');
+            
+            // Signature Helper
+            let signature = '';
+            if (url || phone) {
+                signature = `\n\n--------------------------------\n【お問い合わせ】\n${company}`;
+                if (phone) signature += `\nTEL：${phone}`;
+                if (url) signature += `\nURL：${url}`;
+                signature += `\n--------------------------------`;
+            }
+
+            // 1. Concept / Self-Intro
+            const conceptData = [
+                {
+                    title: '一言で伝わるキャッチコピー',
+                    text: `「${vision.substring(0, 15)}...」\nその未来を、${company}と共に。\n\n私たちは、${target_pain}という悩みに寄り添い、\n${biz}を通じて解決するパートナーです。`
+                },
+                {
+                    title: '事業コンセプト（Web・パンフレット用）',
+                    text: `${company}が大切にしているのは、「${stance.substring(0, 20)}...」という想いです。\n\n創業のきっかけは、${origin}\nこの原体験があるからこそ、私たちは${target_pain}に真剣に向き合います。\n\n目指すのは、${vision}\nただの${biz}業者ではなく、あなたの夢を叶える伴走者でありたい${ending}`
+                }
+            ];
+
+            // 2. Story
+            const storyData = [
+                {
+                    title: '創業ストーリー（note/ブログ用）',
+                    text: `【なぜ、私は${biz}を始めたのか】\n\nこんにちは、${company}の${name}です。\n\n今日は少し、私の原点についてお話しさせてください。\n\n全ての始まりは、ある強い想いでした。\n「${origin}」\n\nこの経験が、私の背中を押しました。\n当時感じた${target_pain}という課題は、今も多くの人が抱えています。\n\nだからこそ私は誓いました。\n「${stance}」\n\nこの約束を守り続けることで、${vision}を実現したい。\n\nそれが、${company}の存在理由です。`
+                }
+            ];
+
+            // 3. Proposal
+            const proposalData = [
+                {
+                    title: 'お客様への約束（提案書・冒頭）',
+                    text: `私たち${company}は、単に${biz}を提供するだけではありません。\n\n私たちが約束するのは、「${stance}」という姿勢です。\n\n御社が抱える「${target_pain}」という課題に対して、\n私たちは自分のことのように向き合い、共に汗をかきます。\n\n${vision}というゴールに向かって、一緒に走り出しませんか？${signature}`
+                },
+                {
+                    title: '営業トークスクリプト（共感アプローチ）',
+                    text: `（導入）\n実は、多くの経営者様から「${target_pain}」というご相談をいただきます。\n\n（共感）\n私自身、創業時に「${origin}」という経験をしており、その痛みが痛いほど分かります。\n\n（解決・提案）\nだからこそ弊社は、「${stance}」を徹底しています。\n御社の${vision}の実現に向けて、一度詳しくお話しさせていただけませんか？`
+                }
+            ];
+
+            // 4. SNS
+            const snsData = [
+                {
+                    title: '想いを伝える投稿（Instagram/Facebook）',
+                    text: `ふと、創業当時のことを思い出しました。\n\n「${origin}」\nあの時の情熱が、今の私たちの原動力です🔥\n\n${company}は、${target_pain}で悩む方々の力になりたい。\nそのために、「${stance}」を貫いています。\n\n目指す景色は、${vision}✨\n\n${url ? '▼詳細はこちら\n' + url + '\n' : ''}\n#${company.replace(/\s+/g,'')} #創業ストーリー #想い #${biz}`
+                },
+                {
+                    title: 'Twitter(X) 短文投稿',
+                    text: `私たちが目指すのは、${vision}。\nそのために、${stance}を徹底しています。\n\n${target_pain}という悩みがあれば、ぜひ声をかけてください。\n${company}は、あなたの味方です。\n\n${url ? url + '\n' : ''}#企業公式 #${biz}`
+                }
+            ];
+
+            // 5. Meta (Talk to Value)
+            const metaData = [
+                {
+                    title: 'Talk to の存在意義（Why）',
+                    text: `Talk to は、IT導入やシステム提供を主軸とはしていません。\n「経営者の想いを整理し、前に進める支援」こそが私たちの中心です。\n\nなぜなら、どれだけ優れたツールも、使う人の「想い（Why）」が定まっていなければ機能しないからです。\n私たちは「相談・対話・伴走」を通じて、経営者の孤独に寄り添います。`
+                },
+                {
+                    title: 'Talk to が大切にしている価値観',
+                    text: `1. 正解を教えるのではなく、一緒に考える。\n2. 上から目線ではなく、横に並んで歩く。\n3. 「できない」を責めず、「どうすればできるか」を探す。\n\n私たちは、あなたの会社の「社外の共同創業者」のような存在を目指しています。`
+                },
+                {
+                    title: '相談後、何が変わるのか？',
+                    text: `Talk to との対話を経ることで、以下の変化が生まれます。\n\n・モヤモヤしていた悩みが言語化され、次にやるべきことが明確になる。\n・自社の「強み」や「価値」に気づき、自信を持って営業・発信ができるようになる。\n・想いが整理されることで、社員や顧客にビジョンが伝わるようになる。\n\n「ひとり」で悩む時間を、「ふたり」で未来を創る時間に変えましょう。`
+                }
+            ];
+
+            return { concept: conceptData, story: storyData, proposal: proposalData, sns: snsData, meta: metaData };
+        }
+
+        // --- UI Rendering ---
+
+        function createCardHTML(item) {
+            return `
+            <div class="bg-white rounded-xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group relative">
+                <div class="flex justify-between items-start mb-3">
+                    <h3 class="font-bold text-slate-700 text-sm flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-talk-orange rounded-full"></span>
+                        ${item.title}
+                    </h3>
+                    <button onclick="copyToClipboard(this)" class="opacity-0 group-hover:opacity-100 transition-opacity text-xs bg-slate-100 text-slate-600 hover:bg-talk-orange hover:text-white px-3 py-1.5 rounded-full font-bold flex items-center gap-1">
+                        <i data-lucide="copy" class="h-3 w-3"></i> コピー
+                    </button>
+                </div>
+                <div class="relative">
+                    <textarea readonly class="w-full bg-talk-50/50 text-slate-700 border-none rounded-lg p-0 text-sm focus:ring-0 resize-none overflow-hidden leading-7 auto-resize font-medium" style="min-height: 80px;">${item.text}</textarea>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderOutput(content) {
+            const container = document.getElementById('outputContainer');
+            const data = content[state.tab];
+            
+            container.innerHTML = data.map(createCardHTML).join('');
+            
+            lucide.createIcons();
+            setTimeout(adjustAllTextareas, 10);
+        }
+
+        function generateAll() {
+            saveData();
+            const inputs = getInputs();
+            const content = createContent(inputs);
+            renderOutput(content);
+        }
+
+        // --- Interaction Handlers ---
+
+        function switchTab(tabName) {
+            state.tab = tabName;
+            
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                const isMeta = btn.getAttribute('data-tab') === 'meta';
+                
+                if (btn.getAttribute('data-tab') === tabName) {
+                    btn.className = isMeta 
+                        ? 'bg-talk-blue text-white px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all font-bold shadow-md'
+                        : 'tab-active px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all';
+                } else {
+                    btn.className = isMeta
+                        ? 'bg-white text-talk-blue border border-talk-blue/30 hover:bg-talk-blue/10 px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all font-bold'
+                        : 'tab-inactive px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition-all';
+                }
+            });
+            
+            generateAll();
+        }
+
+        function setTone(tone, btnElement) {
+            state.tone = tone;
+            document.querySelectorAll('.tone-btn').forEach(btn => {
+                btn.className = 'tone-btn px-3 py-1.5 rounded text-slate-500 hover:bg-slate-100';
+            });
+            
+            const colors = {
+                gentle: 'bg-talk-orange text-white',
+                professional: 'bg-talk-purple text-white',
+                passion: 'bg-talk-blue text-white'
+            };
+            
+            btnElement.className = `tone-btn px-3 py-1.5 rounded ${colors[tone]} shadow-sm transform scale-105`;
+            generateAll();
+        }
+
+        function insertPreset(targetId, text) {
+            if(!text) return;
+            const el = document.getElementById(targetId);
+            el.value = text;
+            saveData();
+            adjustTextareaHeight(el);
+        }
+
+        function adjustTextareaHeight(el) {
+            el.style.height = 'auto';
+            el.style.height = (el.scrollHeight + 10) + 'px';
+        }
+
+        function adjustAllTextareas() {
+            document.querySelectorAll('.auto-resize').forEach(adjustTextareaHeight);
+        }
+
+        function copyToClipboard(btn) {
+            const textarea = btn.closest('div').parentElement.querySelector('textarea');
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+
+        // --- Modal & Util ---
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function openSettings() { openModal('settingsModal'); }
+        function saveAndCloseSettings() { saveData(); closeModal('settingsModal'); generateAll(); }
+        function openHelp() { openModal('helpModal'); }
+
+        // --- Initialization ---
+        window.addEventListener('load', () => {
+            loadData();
+            // Show help on first visit if no data
+            if(!localStorage.getItem(STORAGE_KEY)) {
+                openHelp();
+            }
+        });
+
+        window.addEventListener('resize', adjustAllTextareas);
+        
+        // Auto-save listeners
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', () => {
+                if(el.tagName === 'TEXTAREA') adjustTextareaHeight(el);
+            });
+            el.addEventListener('blur', generateAll);
+        });
+
+    </script>
+</body>
+</html>
